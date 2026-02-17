@@ -1,15 +1,15 @@
 # URI for database connection, leave empty if using address and credential settings directly
-uri:
+uri: "mongodb://192.168.64.1:37017/openim_v3?authSource=admin&maxPoolSize=100"
 # List of MongoDB server addresses
-address: [localhost:37017]
+address: [192.168.64.1:37017]
 # Name of the database
 database: openim_v3
 # Username for database authentication
-username: openIM
+username:
 # Password for database authentication
-password: openIM123
+password:
 # Authentication source for database authentication, if use root user, set it to admin
-authSource: openim_v3
+authSource: admin
 # Maximum number of connections in the connection pool
 maxPoolSize: 100
 # Maximum number of retry attempts for a failed database connection
