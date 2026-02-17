@@ -7,11 +7,17 @@ producerAck:
 # Compression type to use (e.g., none, gzip, snappy)
 compressType: none
 # List of Kafka broker addresses
-address: [localhost:19094]
+address: [192.168.64.1:9092]
 # Kafka topic for Redis integration
 toRedisTopic: toRedis
 # Kafka topic for MongoDB integration
 toMongoTopic: toMongo
+# Kafka topic for Java integration (legacy, kept for compatibility)
+toJavaTopic: toJava
+# Kafka topic for Java Virtual Character chat (recvID prefix: vc_)
+toJavaVCTopic: toJavaVirtualCharacter
+# Kafka topic for Java Dream Card plot chat (recvID prefix: dc_)
+toJavaDCTopic: toJavaDreamCard
 # Kafka topic for push notifications
 toPushTopic: toPush
 # Kafka topic for offline push notifications
@@ -20,6 +26,12 @@ toOfflinePushTopic: toOfflinePush
 toRedisGroupID: redis
 # Consumer group ID for MongoDB topic
 toMongoGroupID: mongo
+# Consumer group ID for Java topic
+toJavaGroupID: java
+# Consumer group ID for Java Virtual Character topic
+toJavaVCGroupID: javaVC
+# Consumer group ID for Java Dream Card topic
+toJavaDCGroupID: javaDC
 # Consumer group ID for push notifications topic
 toPushGroupID: push
 # Consumer group ID for offline push notifications topic

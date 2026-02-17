@@ -322,6 +322,12 @@ func (och *OnlineHistoryRedisConsumerHandler) handleMsg(ctx context.Context, key
 				conversationID, "storageList", storageMessageList, "lastSeq", lastSeq)
 		}
 		log.ZInfo(ctx, "MsgToMongoMQ end")
+		err = och.msgTransferDatabase.MsgToJavaMQ(ctx, key, conversationID, storageMessageList, lastSeq)
+		if err != nil {
+			log.ZError(ctx, "Msg To Java MQ error", err, "conversationID",
+				conversationID, "storageList", storageMessageList, "lastSeq", lastSeq)
+		}
+		log.ZInfo(ctx, "MsgToJavaMQ end")
 
 		och.toPushTopic(ctx, key, conversationID, storageList)
 		log.ZInfo(ctx, "toPushTopic end")
@@ -346,6 +352,11 @@ func (och *OnlineHistoryRedisConsumerHandler) handleNotification(ctx context.Con
 		err = och.msgTransferDatabase.MsgToMongoMQ(ctx, key, conversationID, storageMessageList, lastSeq)
 		if err != nil {
 			log.ZError(ctx, "Msg To MongoDB MQ error", err, "conversationID",
+				conversationID, "storageList", storageMessageList, "lastSeq", lastSeq)
+		}
+		err = och.msgTransferDatabase.MsgToJavaMQ(ctx, key, conversationID, storageMessageList, lastSeq)
+		if err != nil {
+			log.ZError(ctx, "Msg To Java MQ error", err, "conversationID",
 				conversationID, "storageList", storageMessageList, "lastSeq", lastSeq)
 		}
 		och.toPushTopic(ctx, key, conversationID, storageList)

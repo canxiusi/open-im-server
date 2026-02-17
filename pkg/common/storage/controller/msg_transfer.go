@@ -35,9 +35,10 @@ type MsgTransferDatabase interface {
 	// to mq
 	MsgToPushMQ(ctx context.Context, key, conversationID string, msg2mq *sdkws.MsgData) error
 	MsgToMongoMQ(ctx context.Context, key, conversationID string, msgs []*sdkws.MsgData, lastSeq int64) error
+	MsgToJavaMQ(ctx context.Context, key, conversationID string, msgs []*sdkws.MsgData, lastSeq int64) error
 }
 
-func NewMsgTransferDatabase(msgDocModel database.Msg, msg cache.MsgCache, seqUser cache.SeqUser, seqConversation cache.SeqConversationCache, mongoProducer, pushProducer mq.Producer) (MsgTransferDatabase, error) {
+func NewMsgTransferDatabase(msgDocModel database.Msg, msg cache.MsgCache, seqUser cache.SeqUser, seqConversation cache.SeqConversationCache, mongoProducer, pushProducer, javaProducer, javaVCProducer, javaDCProducer mq.Producer) (MsgTransferDatabase, error) {
 	//conf, err := kafka.BuildProducerConfig(*kafkaConf.Build())
 	//if err != nil {
 	//	return nil, err
@@ -51,23 +52,29 @@ func NewMsgTransferDatabase(msgDocModel database.Msg, msg cache.MsgCache, seqUse
 	//	return nil, err
 	//}
 	return &msgTransferDatabase{
-		msgDocDatabase:  msgDocModel,
-		msgCache:        msg,
-		seqUser:         seqUser,
-		seqConversation: seqConversation,
-		producerToMongo: mongoProducer,
-		producerToPush:  pushProducer,
+		msgDocDatabase:   msgDocModel,
+		msgCache:         msg,
+		seqUser:          seqUser,
+		seqConversation:  seqConversation,
+		producerToMongo:  mongoProducer,
+		producerToPush:   pushProducer,
+		producerToJava:   javaProducer,
+		producerToJavaVC: javaVCProducer,
+		producerToJavaDC: javaDCProducer,
 	}, nil
 }
 
 type msgTransferDatabase struct {
-	msgDocDatabase  database.Msg
-	msgTable        model.MsgDocModel
-	msgCache        cache.MsgCache
-	seqConversation cache.SeqConversationCache
-	seqUser         cache.SeqUser
-	producerToMongo mq.Producer
-	producerToPush  mq.Producer
+	msgDocDatabase   database.Msg
+	msgTable         model.MsgDocModel
+	msgCache         cache.MsgCache
+	seqConversation  cache.SeqConversationCache
+	seqUser          cache.SeqUser
+	producerToMongo  mq.Producer
+	producerToPush   mq.Producer
+	producerToJava   mq.Producer
+	producerToJavaVC mq.Producer
+	producerToJavaDC mq.Producer
 }
 
 func (db *msgTransferDatabase) BatchInsertChat2DB(ctx context.Context, conversationID string, msgList []*sdkws.MsgData, currentMaxSeq int64) error {
@@ -273,5 +280,26 @@ func (db *msgTransferDatabase) MsgToMongoMQ(ctx context.Context, key, conversati
 			return err
 		}
 	}
+	return nil
+}
+
+func (db *msgTransferDatabase) MsgToJavaMQ(ctx context.Context, key, conversationID string, messages []*sdkws.MsgData, lastSeq int64) error {
+	if len(messages) == 0 {
+		return nil
+	}
+	if db.producerToJava == nil {
+		log.ZDebug(ctx, "MsgToJavaMQ producer is nil, skip", "topicName", "Java")
+		return nil
+	}
+
+	data, err := proto.Marshal(&pbmsg.MsgDataToMongoByMQ{LastSeq: lastSeq, ConversationID: conversationID, MsgData: messages})
+	if err != nil {
+		return err
+	}
+	if err := db.producerToJava.SendMessage(ctx, key, data); err != nil {
+		log.ZError(ctx, "MsgToJavaMQ", err, "key", key, "conversationID", conversationID, "lastSeq", lastSeq, "topicName", "Java")
+		return err
+	}
+	log.ZDebug(ctx, "MsgToJavaMQ success", "topicName", "Java", "conversationID", conversationID)
 	return nil
 }

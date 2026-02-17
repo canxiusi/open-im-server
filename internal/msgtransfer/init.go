@@ -90,6 +90,26 @@ func Start(ctx context.Context, config *Config, client discovery.SvcDiscoveryReg
 	if err != nil {
 		return err
 	}
+	javaProducer, err := builder.GetTopicProducer(ctx, config.KafkaConfig.ToJavaTopic)
+	if err != nil {
+		return err
+	}
+	// 虚拟角色普通聊天 Producer
+	var javaVCProducer mq.Producer
+	if config.KafkaConfig.ToJavaVCTopic != "" {
+		javaVCProducer, err = builder.GetTopicProducer(ctx, config.KafkaConfig.ToJavaVCTopic)
+		if err != nil {
+			return err
+		}
+	}
+	// 虚拟角色梦境卡剧情对话 Producer
+	var javaDCProducer mq.Producer
+	if config.KafkaConfig.ToJavaDCTopic != "" {
+		javaDCProducer, err = builder.GetTopicProducer(ctx, config.KafkaConfig.ToJavaDCTopic)
+		if err != nil {
+			return err
+		}
+	}
 	pushProducer, err := builder.GetTopicProducer(ctx, config.KafkaConfig.ToPushTopic)
 	if err != nil {
 		return err
@@ -118,7 +138,7 @@ func Start(ctx context.Context, config *Config, client discovery.SvcDiscoveryReg
 		return err
 	}
 	seqUserCache := redis.NewSeqUserCacheRedis(rdb, seqUser)
-	msgTransferDatabase, err := controller.NewMsgTransferDatabase(msgDocModel, msgModel, seqUserCache, seqConversationCache, mongoProducer, pushProducer)
+	msgTransferDatabase, err := controller.NewMsgTransferDatabase(msgDocModel, msgModel, seqUserCache, seqConversationCache, mongoProducer, pushProducer, javaProducer, javaVCProducer, javaDCProducer)
 	if err != nil {
 		return err
 	}

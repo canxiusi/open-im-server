@@ -25,6 +25,7 @@ func NewBuilder(kafka *config.Kafka) Builder {
 		topicGroupID: map[string]string{
 			kafka.ToRedisTopic:       kafka.ToRedisGroupID,
 			kafka.ToMongoTopic:       kafka.ToMongoGroupID,
+			kafka.ToJavaTopic:        kafka.ToJavaGroupID,
 			kafka.ToPushTopic:        kafka.ToPushGroupID,
 			kafka.ToOfflinePushTopic: kafka.ToOfflineGroupID,
 		},

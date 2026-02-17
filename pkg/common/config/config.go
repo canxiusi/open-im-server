@@ -113,10 +113,16 @@ type Kafka struct {
 	Address            []string `yaml:"address"`
 	ToRedisTopic       string   `yaml:"toRedisTopic"`
 	ToMongoTopic       string   `yaml:"toMongoTopic"`
+	ToJavaTopic        string   `yaml:"toJavaTopic"`
+	ToJavaVCTopic      string   `yaml:"toJavaVCTopic"`
+	ToJavaDCTopic      string   `yaml:"toJavaDCTopic"`
 	ToPushTopic        string   `yaml:"toPushTopic"`
 	ToOfflinePushTopic string   `yaml:"toOfflinePushTopic"`
 	ToRedisGroupID     string   `yaml:"toRedisGroupID"`
 	ToMongoGroupID     string   `yaml:"toMongoGroupID"`
+	ToJavaGroupID      string   `yaml:"toJavaGroupID"`
+	ToJavaVCGroupID    string   `yaml:"toJavaVCGroupID"`
+	ToJavaDCGroupID    string   `yaml:"toJavaDCGroupID"`
 	ToPushGroupID      string   `yaml:"toPushGroupID"`
 	ToOfflineGroupID   string   `yaml:"toOfflinePushGroupID"`
 
